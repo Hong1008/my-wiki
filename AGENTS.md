@@ -165,6 +165,7 @@ verified_by: claude-code            # 허용값 고정: claude-code | codex | cu
 2. 페이지를 검증·갱신하면 frontmatter의 **`verified_by`를 자신의 식별자로 갱신**하고 `last_verified`를 오늘 날짜로 갱신한다.
 3. **별도 로그 파일(`log.md`)을 만들지 않는다.** 작업 이력은 git log + 각 페이지 frontmatter(`last_verified`, `verified_by`)로 충분하다. 별도 로그는 멀티 에이전트 환경에서 append 충돌만 일으킨다.
 4. frontmatter 키/포맷은 4장 스펙을 절대 변형하지 않는다 — 일관성이 멀티 에이전트 협업의 전제다.
+5. **위키 루트는 `~/.config/my-wiki/root` 파일로 해석한다** (install.sh가 설치 시 절대경로로 기록, 없으면 기본값 `~/my-wiki`). 스킬은 외부 프로젝트에서 발동될 수 있으므로, 세 skill의 **모든 위키 경로(`index.md`, `<기술>/<기능>/...`)와 위키 git 명령(`git -C <루트> ...`)은 작업 디렉토리가 아니라 이 루트 기준**으로 해석한다. (단, 핀 버전을 읽는 빌드 파일은 §2대로 **현재 작업 중인 프로젝트**에서 읽는다 — 위키 루트와 구분한다.)
 
 ---
 

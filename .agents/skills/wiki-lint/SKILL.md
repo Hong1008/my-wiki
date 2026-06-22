@@ -11,6 +11,14 @@ description: 사용자가 위키 health-check/정합성 점검/lint를 요청했
 
 **lint는 위키 내부에서 판단 가능한 신호만 본다.** 외부 원문/upstream을 직접 조회하지 않으며, 그것이 필요한 검증은 재수집 제안으로 넘긴다 (수집은 사용자 명시 요청 시 `wiki-ingest`가 수행, AGENTS.md §2.1). 이로써 lint가 수집 게이트를 우회하지 않는다.
 
+## 위키 루트 해석 (모든 위키 접근 전 1회)
+위키 데이터 위치를 다음 우선순위로 해석해 `{WIKI}`로 둔다 (AGENTS.md §8):
+1. `~/.config/my-wiki/root` 파일이 있으면 그 내용(절대경로)을 `{WIKI}`로 쓴다 (install.sh가 설치 시 기록).
+2. 없으면 기본값 `~/my-wiki`를 시도한다 (`~/my-wiki/index.md` 존재 확인).
+3. 둘 다 실패하면 사용자에게 위키 경로를 묻는다.
+
+이후 이 스킬의 모든 위키 경로(`{WIKI}/index.md`, `{WIKI}/<기술>/<기능>/...`)는 `{WIKI}` 기준 절대경로로 해석한다.
+
 ## 분기: volatility별 검사
 
 각 페이지의 frontmatter에서 `volatility`를 읽고 해당 검사를 적용한다.
@@ -18,9 +26,9 @@ description: 사용자가 위키 health-check/정합성 점검/lint를 요청했
 ### volatility == stable (저빈도 실행)
 spring, db 엔진 등 — 핀 버전 후 거의 불변. **구조 검증** 중심:
 - `coverage: partial`이면서 `last_verified`가 오래된 페이지 → **재검증을 제안**한다. 누락 여부를 원문 대조로 판단하지 않는다 (외부 조회 금지). 위키 내부 신호만 본다.
-- **orphan 페이지** 탐지 — 소속 `기술/기능/overview.md`의 링크 목록에 등록되지 않은 하위기능 md (`<하위기능>-<마이너>.md`). 막연한 inbound 링크가 아니라 **overview 등록 여부**로 판정한다 (이 링크 규칙은 `wiki-ingest` 5단계가 유지한다).
+- **orphan 페이지** 탐지 — 소속 `{WIKI}/<기술>/<기능>/overview.md`의 링크 목록에 등록되지 않은 하위기능 md (`<하위기능>-<마이너>.md`). 막연한 inbound 링크가 아니라 **overview 등록 여부**로 판정한다 (이 링크 규칙은 `wiki-ingest` 5단계가 유지한다).
 - overview의 `tracked_versions` ↔ 실제 changelog의 `## [버전]` 섹션 **정합성**. (tracked인데 changelog 섹션 없음, 또는 그 반대)
-- index.md에 등록됐는지.
+- `{WIKI}/index.md`에 등록됐는지.
 
 ### volatility == fast (고빈도 실행)
 langchain 생태계 등 — 핀해도 생태계가 빠르게 재편. **stale 탐지** 중심:
